@@ -14,15 +14,17 @@ enum Role {
 }
 
 model User {
-  id       String @id @default(cuid())
-  username String @unique
-  email    String @unique
+  id       String  @id @default(cuid())
+  username String  @unique
+  email    String  @unique
   password String
-  avatar String?
-  role     Role   @default(USER)
+  avatar   String?
+  role     Role    @default(USER)
 
-  refreshTokens RefreshToken[]
+  refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
+
+  stockItems StockItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -40,11 +42,11 @@ model RefreshToken {
 }
 
 model PasswordResetToken {
-  id        String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  token     String   @unique
+  token String @unique
 
-  userId    String
+  userId String
 
   expiresAt DateTime
 
@@ -67,4 +69,152 @@ enum StockStatus {
 enum CategoryStatus {
   ACTIVE
   HIDDEN
+}
+
+model Product {
+  id String @id @default(cuid())
+
+  categoryId String
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  name String
+
+  slug String @unique
+
+  description String?
+
+  price Decimal @db.Decimal(10, 2)
+
+  stock Int @default(0)
+
+  status ProductStatus @default(ACTIVE)
+
+  images ProductImage[]
+
+  faqs ProductFAQ[]
+
+  tagMaps ProductTagMap[]
+
+  stockItems StockItem[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([status])
+}
+
+model Category {
+  id String @id @default(cuid())
+
+  name String
+
+  slug String @unique
+
+  description String?
+
+  imageUrl String?
+
+  status CategoryStatus @default(ACTIVE)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model ProductImage {
+  id String @id @default(cuid())
+
+  productId String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  url String
+
+  alt String?
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model ProductFAQ {
+  id String @id @default(cuid())
+
+  productId String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  question String
+
+  answer String
+
+  sortOrder Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model ProductTag {
+  id String @id @default(cuid())
+
+  name String
+
+  slug String @unique
+
+  products ProductTagMap[]
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+}
+
+model ProductTagMap {
+  id String @id @default(cuid())
+
+  productId String
+
+  tagId String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  tag ProductTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([productId, tagId])
+  @@index([tagId])
+  @@index([productId])
+}
+
+model StockItem {
+  id String @id @default(cuid())
+
+  productId String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  data String
+
+  status StockStatus @default(AVAILABLE)
+
+  soldToId String?
+
+  soldTo User? @relation(fields: [soldToId], references: [id])
+
+  soldAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([status])
 }
