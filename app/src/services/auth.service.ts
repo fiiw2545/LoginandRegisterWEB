@@ -1,4 +1,6 @@
 import { api } from "@/lib/api";
+import type { UpdateProfileRequest } from "@/types";
+import type { ApiResponse, ChangePasswordRequest } from "@/types";
 
 export type SignUpInput = {
   username: string;
@@ -56,6 +58,46 @@ export async function refresh(refreshToken: string) {
 export async function logout(refreshToken: string) {
   const response = await api.post<AuthResponse>("/auth/logout", {
     refreshToken,
+  });
+
+  return response.data;
+}
+
+export async function updateProfile(data: UpdateProfileRequest) {
+  const response = await api.patch("/auth/profile", data);
+
+  return response.data;
+}
+
+export async function changePassword(data: ChangePasswordRequest) {
+  const response = await api.patch<ApiResponse<null>>(
+    "/auth/change-password",
+    data,
+  );
+
+  return response.data;
+}
+
+export async function updateAvatar(avatar: string) {
+  const response = await api.patch("/auth/avatar", {
+    avatar,
+  });
+
+  return response.data;
+}
+
+export async function resetPasswordRequest(data: {
+  token: string;
+  newPassword: string;
+}) {
+  const response = await api.post("/auth/reset-password", data);
+
+  return response.data;
+}
+
+export async function forgotPasswordRequest(email: string) {
+  const response = await api.post("/auth/forgot-password", {
+    email,
   });
 
   return response.data;

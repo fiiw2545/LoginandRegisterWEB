@@ -13,9 +13,16 @@ export function success(
   });
 }
 
-export function error(c: Context, message: string = "Error", status = 400) {
-  return c.json({
-    success: false,
-    message,
-  });
+export function error(
+  c: Context,
+  message: string = "Error",
+  status: ContentfulStatusCode = 400,
+) {
+  return c.json(
+    {
+      success: false,
+      message,
+    },
+    status,
+  );
 }

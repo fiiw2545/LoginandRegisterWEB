@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-
+import type { Role } from "../generated/prisma/enums.js";
 import { verifyToken } from "../lib/jwt.js";
 
 export async function authMiddleware(c: Context, next: Next) {
@@ -20,7 +20,11 @@ export async function authMiddleware(c: Context, next: Next) {
   try {
     const payload = await verifyToken(token);
 
-    c.set("user", payload);
+    c.set("user", {
+      id: payload.id as string,
+      email: payload.email as string,
+      role: payload.role as Role,
+    });
 
     await next();
   } catch (error) {

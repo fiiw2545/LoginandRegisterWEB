@@ -8,7 +8,12 @@ type BaseProps = {
 
 export function Card({ children, className }: BaseProps) {
   return (
-    <div className={cn("rounded-xl border bg-white shadow-sm", className)}>
+    <div
+      className={cn(
+        "rounded-xl border bg-card text-card-foreground shadow-sm",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -24,14 +29,21 @@ export function CardHeader({ children, className }: BaseProps) {
 
 export function CardTitle({ children, className }: BaseProps) {
   return (
-    <h2 className={cn("text-xl font-semibold tracking-tight", className)}>
+    <h2
+      className={cn(
+        "text-xl font-semibold tracking-tight text-card-foreground",
+        className,
+      )}
+    >
       {children}
     </h2>
   );
 }
 
 export function CardDescription({ children, className }: BaseProps) {
-  return <p className={cn("text-sm text-gray-500", className)}>{children}</p>;
+  return (
+    <p className={cn("text-sm text-muted-foreground", className)}>{children}</p>
+  );
 }
 
 export function CardContent({ children, className }: BaseProps) {

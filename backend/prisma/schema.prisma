@@ -18,9 +18,11 @@ model User {
   username String @unique
   email    String @unique
   password String
+  avatar String?
   role     Role   @default(USER)
 
   refreshTokens RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -35,4 +37,34 @@ model RefreshToken {
 
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+
+  token     String   @unique
+
+  userId    String
+
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum ProductStatus {
+  ACTIVE
+  HIDDEN
+  OUT_OF_STOCK
+}
+
+enum StockStatus {
+  AVAILABLE
+  SOLD
+}
+
+enum CategoryStatus {
+  ACTIVE
+  HIDDEN
 }

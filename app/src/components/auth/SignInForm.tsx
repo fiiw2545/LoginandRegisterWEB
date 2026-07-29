@@ -62,8 +62,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-3 py-10">
-      <Card className="w-full max-w-sm">
+    <main className="flex min-h-screen items-center justify-center bg-background px-3 py-10">
+      <Card
+        className="
+        w-full
+        max-w-sm
+        "
+      >
         <>
           <CardHeader className="text-center">
             <CardTitle>เข้าสู่ระบบ</CardTitle>
@@ -93,14 +98,28 @@ export default function LoginPage() {
                   }}
                   placeholder="ชื่อผู้ใช้ หรือ you@example.com"
                   autoComplete="username"
-                  className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors focus:border-blue-300 focus:bg-white ${
-                    errors.identifier
-                      ? "border-red-400 bg-red-50"
-                      : "border-gray-200 bg-gray-100"
-                  }`}
+                  className={`
+  w-full
+  rounded-xl
+  border
+  px-4
+  py-3
+  text-sm
+  outline-none
+  transition-colors
+
+  focus:border-primary
+  focus:bg-background
+
+  ${
+    errors.identifier
+      ? "border-destructive bg-destructive/10"
+      : "border-input bg-background"
+  }
+`}
                 />
                 {errors.identifier && (
-                  <p className="mt-1.5 text-xs text-red-500">
+                  <p className="text-sm text-destructive">
                     {errors.identifier}
                   </p>
                 )}
@@ -128,36 +147,72 @@ export default function LoginPage() {
                   }}
                   placeholder="กรอกรหัสผ่านของคุณ"
                   autoComplete="current-password"
-                  className={`w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors focus:border-blue-300 focus:bg-white ${
-                    errors.password
-                      ? "border-red-400 bg-red-50"
-                      : "border-gray-200 bg-gray-100"
-                  }`}
+                  className={`
+                    w-full
+                    rounded-xl
+                    border
+                    px-4
+                    py-3
+                    text-sm
+                    outline-none
+                    transition-colors
+
+                    focus:border-primary
+                    focus:bg-background
+
+                ${
+                  errors.password
+                    ? "border-destructive bg-destructive/10"
+                    : "border-input bg-background"
+                }
+                `}
                 />
                 {errors.password && (
-                  <p className="mt-1.5 text-xs text-red-500">
-                    {errors.password}
-                  </p>
+                  <p className="text-sm text-destructive">{errors.password}</p>
                 )}
               </div>
 
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
 
-              <Button
-                type="submit"
-                disabled={loading}
-                className="mt-2 w-full rounded-xl bg-gray-900 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black"
-              >
+              <Button type="submit" disabled={loading} className="w-full">
                 {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
               </Button>
             </form>
           </CardContent>
-          <CardFooter className="justify-center">
-            <p className="mt-5 text-center text-sm text-gray-400">
+          <CardFooter
+            className="
+              flex
+              flex-col
+              items-center
+              gap-4
+            "
+          >
+            <Link
+              href="/forgot-password"
+              className="
+                text-sm
+                text-primary
+                hover:underline
+              "
+            >
+              ลืมรหัสผ่าน?
+            </Link>
+
+            <p
+              className="
+                text-center
+                text-sm
+                text-muted-foreground
+              "
+            >
               ยังไม่มีบัญชี?{" "}
               <Link
                 href="/signup"
-                className="font-semibold text-blue-700 hover:underline"
+                className="
+                  font-semibold
+                  text-primary
+                  hover:underline
+                "
               >
                 สมัครสมาชิก
               </Link>

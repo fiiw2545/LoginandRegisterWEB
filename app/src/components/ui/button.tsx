@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/kibo-ui/spinner";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "outline";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
 }
@@ -18,12 +18,18 @@ export function Button({
   ...props
 }: ButtonProps) {
   const baseStyle =
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500";
+    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring";
 
   const variants = {
-    primary: "bg-blue-600 text-white hover:bg-blue-700",
-    secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+
+    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+
+    danger:
+      "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+
+    outline:
+      "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
   };
 
   const sizes = {

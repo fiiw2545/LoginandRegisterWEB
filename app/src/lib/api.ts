@@ -49,12 +49,9 @@ api.interceptors.response.use(
       }
 
       try {
-        const response = await api.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
-          {
-            refreshToken,
-          },
-        );
+        const response = await api.post("/auth/refresh", {
+          refreshToken,
+        });
 
         const newAccessToken = response.data.data.accessToken;
 

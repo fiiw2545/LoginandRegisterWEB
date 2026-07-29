@@ -1,11 +1,17 @@
 "use client";
 import * as React from "react";
+import axios from "axios";
 import {
   register,
   login,
   getMe,
   refresh,
   logout,
+  updateProfile,
+  resetPasswordRequest,
+  updateAvatar,
+  changePassword as changePasswordService,
+  forgotPasswordRequest,
 } from "@/services/auth.service";
 import {
   setAccessToken,
@@ -15,6 +21,7 @@ import {
   clearTokens,
 } from "@/lib/auth-storage";
 import { PublicUser } from "@/types";
+import type { UpdateProfileRequest } from "@/types";
 
 type SignUpInput = {
   username: string;
@@ -46,6 +53,23 @@ type AuthContextType = {
 
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+
+  editProfile: (data: {
+    username: string;
+    email: string;
+    avatar?: string | null;
+  }) => Promise<void>;
+
+  changePassword(data: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<void>;
+  changeAvatar: (avatar: string) => Promise<void>;
+  resetPassword: (data: {
+    token: string;
+    newPassword: string;
+  }) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
 };
 
 type AuthProviderProps = {
@@ -80,7 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(response.message);
       }
 
-      setUser(response.data.user);
+      setUser(response.data);
       setStatus("authenticated");
     } catch {
       clearTokens();
@@ -99,8 +123,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     try {
       const response = await register(data);
-
-      console.log("REGISTER RESPONSE:", response);
 
       if (!response.data) {
         throw new Error(response.message);
@@ -133,6 +155,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(result.user);
       setStatus("authenticated");
     } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(err.response?.data?.message ?? "เข้าสู่ระบบไม่สำเร็จ");
+      }
       throw err;
     } finally {
       setLoading(false);
@@ -140,17 +165,94 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   async function signOut() {
-    const refreshToken = getRefreshToken();
+    try {
+      const refreshToken = getRefreshToken();
 
-    if (refreshToken) {
-      await logout(refreshToken);
+      if (refreshToken) {
+        await logout(refreshToken);
+      }
+    } catch (err) {
+      console.error("Logout API error:", err);
+    } finally {
+      clearTokens();
+
+      setAuthToken(null);
+      setUser(null);
+      setStatus("unauthenticated");
     }
+  }
 
-    clearTokens();
+  async function editProfile(data: UpdateProfileRequest) {
+    try {
+      const response = await updateProfile(data);
 
-    setAuthToken(null);
-    setUser(null);
-    setStatus("unauthenticated");
+      setUser(response.data.user);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(err.response?.data?.message ?? "อัปเดตข้อมูลไม่สำเร็จ");
+      }
+
+      throw err;
+    }
+  }
+
+  async function changePassword(data: {
+    currentPassword: string;
+    newPassword: string;
+  }) {
+    try {
+      await changePasswordService(data);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(
+          err.response?.data?.message ?? "เปลี่ยนรหัสผ่านไม่สำเร็จ",
+        );
+      }
+
+      throw err;
+    }
+  }
+
+  async function changeAvatar(avatar: string) {
+    try {
+      const response = await updateAvatar(avatar);
+
+      setUser(response.data.user);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(
+          err.response?.data?.message ?? "เปลี่ยนรูปโปรไฟล์ไม่สำเร็จ",
+        );
+      }
+
+      throw err;
+    }
+  }
+
+  async function resetPassword(data: { token: string; newPassword: string }) {
+    try {
+      await resetPasswordRequest(data);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(
+          err.response?.data?.message ?? "รีเซ็ตรหัสผ่านไม่สำเร็จ",
+        );
+      }
+
+      throw err;
+    }
+  }
+
+  async function forgotPassword(email: string) {
+    try {
+      await forgotPasswordRequest(email);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        throw new Error(err.response?.data?.message ?? "ส่งคำขอไม่สำเร็จ");
+      }
+
+      throw err;
+    }
   }
 
   return (
@@ -165,6 +267,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         signIn,
         signOut,
         refresh,
+        editProfile,
+        changePassword,
+        changeAvatar,
+        resetPassword,
+        forgotPassword,
       }}
     >
       {children}
