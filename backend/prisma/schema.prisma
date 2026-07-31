@@ -87,6 +87,14 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum StockHistoryAction {
+
+  IMPORT
+  SALE
+  RESTORE
+  DELETE
+}
+
 model Product {
   id String @id @default(cuid())
 
@@ -229,9 +237,12 @@ model StockItem {
 
   soldAt DateTime?
 
+  histories StockHistory[]
+
   createdAt DateTime @default(now())
 
-  updatedAt DateTime @updatedAt
+  updatedAt  DateTime    @updatedAt
+  allocations OrderItemStock[]
 
   @@index([productId])
   @@index([status])
@@ -265,22 +276,64 @@ model OrderItem {
 
   orderId String
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId],references: [id],onDelete: Cascade)
 
   productId String
 
-  product Product @relation(fields: [productId], references: [id])
+  product Product @relation(fields: [productId],references: [id])
 
   productName String
 
   quantity Int
 
-  price Decimal @db.Decimal(10, 2)
+  price Decimal @db.Decimal(10,2)
 
-  subtotal Decimal @db.Decimal(10, 2)
+  subtotal Decimal @db.Decimal(10,2)
+
+
+  stockAllocations OrderItemStock[]
+
 
   createdAt DateTime @default(now())
 
   @@index([orderId])
   @@index([productId])
+}
+
+model OrderItemStock {
+  id String @id @default(cuid())
+
+  orderItemId String
+
+  orderItem OrderItem @relation(fields:[orderItemId],references:[id],onDelete:Cascade)
+
+  stockItemId String
+
+  stockItem StockItem @relation(fields:[stockItemId],references:[id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([orderItemId, stockItemId])
+}
+
+model StockHistory {
+
+  id String @id @default(cuid())
+
+
+  stockItemId String
+
+  stockItem StockItem @relation(fields: [stockItemId],references: [id],onDelete: Cascade)
+
+
+  action StockHistoryAction
+
+
+  note String?
+
+
+  createdAt DateTime @default(now())
+
+
+  @@index([stockItemId])
 }
